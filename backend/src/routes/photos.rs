@@ -16,7 +16,7 @@ use crate::params;
 use crate::routes::id_or_404;
 
 // 사진 + 축소본 2개 파트
-const LIMITS: Limits = Limits {
+pub const LIMITS: Limits = Limits {
     file_size: 20 * 1024 * 1024,
     files: Some(2),
 };

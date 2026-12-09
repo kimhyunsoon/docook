@@ -15,8 +15,9 @@ use crate::vocab;
 /// 전체 라우트 (main 과 통합 테스트가 같이 쓴다)
 pub fn build() -> Routes {
     let mut r = Routes::new();
-    // 사진 + 축소본 2개 파트
-    r.enable_multipart();
+    // 사진과 축소본 파트에 multipart 머리의 여유를 둔다
+    let photos = &photos::LIMITS;
+    r.enable_multipart(photos.file_size * photos.files.unwrap_or(1) + 1024 * 1024);
     r.add("GET", "", "/api/health", None, |_req| async {
         Ok(Reply::ok(serde_json::json!({ "ok": true })))
     });

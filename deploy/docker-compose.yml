@@ -13,6 +13,8 @@ services:
         required: false
     environment:
       DATA_DIR: /data
+      # 1MB 넘는 할당은 따로 받아 다 쓰면 바로 돌려준다
+      MALLOC_MMAP_THRESHOLD_: "1048576"
     volumes:
       - /root/workspace/docook-data:/data         # SQLite + photos + 시크릿 (백업 = 이 디렉토리 복사)
     expose:
