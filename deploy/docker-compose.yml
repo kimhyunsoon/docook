@@ -15,6 +15,8 @@ services:
       DATA_DIR: /data
       # 1MB 넘는 할당은 따로 받아 다 쓰면 바로 돌려준다
       MALLOC_MMAP_THRESHOLD_: "1048576"
+      # 스레드마다 메모리 묶음을 따로 두면 몰린 요청 뒤에 돌려주지 않고 남는다
+      MALLOC_ARENA_MAX: "4"
     volumes:
       - /root/workspace/docook-data:/data         # SQLite + photos + 시크릿 (백업 = 이 디렉토리 복사)
     expose:
