@@ -1,25 +1,24 @@
-# 🍳 두쿡 (docook)
+# 두쿡 (docook)
 
-개인용 요리 레시피·먹은 기록 PWA. 레시피 등록은 앱이 아닌 Claude Code(이 리포에서 요청 → API)로 한다. 구조는 [docs/architecture.md](docs/architecture.md), 등록 절차는 [docs/recipe-registration.md](docs/recipe-registration.md), 정규화 규칙은 [docs/recipe-normalization.md](docs/recipe-normalization.md) 참고.
+요리 레시피를 정해진 어휘로 정리해 두고, 먹은 기록을 달력과 사진으로 남기는 레시피 PWA. 레시피 등록은 Claude Code 가 API 로 한다.
 
-## 개발
+## 구조
 
-```sh
-./dev.sh   # backend(Rust :4346) + frontend(:4347) 동시 기동
-           # → http://localhost:4347 접속
+```
+ 브라우저(PWA)        Claude Code (API 토큰)
+        \               /
+ gateway Caddy (TLS, dogroo 저장소의 gateway/)
+      |                     |
+     /api                  나머지
+      |                     |
+ backend  Rust(axum, rusqlite)   frontend  Lit 3 + Vite, Caddy 정적 서빙
+   '-- SQLite (레시피, 재료, 먹은 기록, 사진)
 ```
 
-- 필요: Rust 툴체인(`rustup`, 버전은 `backend/rust-toolchain.toml`), Node 22 + pnpm(frontend)
-
-- 초기 계정: `backend/.env`의 `INITIAL_USERNAME` / `INITIAL_PASSWORD`
-- 레시피 등록: `backend/.env`의 `DOCOOK_URL`·`DOCOOK_TOKEN`(앱 설정 화면에서 복사)을 채우고, 이 리포에서 연 Claude Code에 "이 레시피 등록해줘" + 레시피 글 (`CLAUDE.md`가 등록 절차를 안내)
-
-## 로고
-
-`assets/docook-mark.svg`가 마크 원본(단색 벡터), `assets/generate-logo.mjs`가 마크·워드마크 SVG 생성기. 아이콘·파비콘 규칙과 재생성 명령은 dogroo [docs/icon-guide.md](../dogroo/docs/icon-guide.md) 를 따른다.
-
-```sh
-python3 ../dogroo/assets/compose-icons.py assets/docook-mark.svg '#fbe9dd' assets
-for s in 180 192 512; do rsvg-convert -w $s assets/icon.svg -o frontend/public/icons/icon-$s.png; done
-rsvg-convert -w 512 assets/icon-maskable.svg -o frontend/public/icons/icon-512-maskable.png
-```
+| 폴더 | 내용 |
+|---|---|
+| `backend/` | API 서버, 등록 입력 검증과 재료 표준명 해석 |
+| `frontend/` | 화면, 시트, 서비스 워커 |
+| `deploy/` | docker compose, 배포 스크립트 |
+| `docs/` | 구조, 레시피 등록 절차, 정규화 규칙 |
+| `assets/` | 로고와 아이콘 원본 |
